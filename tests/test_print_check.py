@@ -98,6 +98,9 @@ def test_happy_path_sequence_and_201(service, flask_logger, sample_check):
     fiscal = [c for c in fptr.calls if c in expected or c == "cancelReceipt"]
     assert "cancelReceipt" not in fiscal
     assert fiscal[:6] == expected
+    assert fptr.registration_params[-1][libfptr10.IFptr.LIBFPTR_PARAM_MEASUREMENT_UNIT] == (
+        libfptr10.IFptr.LIBFPTR_IU_PIECE
+    )
     assert fptr.receipt_tax_params == [
         {
             libfptr10.IFptr.LIBFPTR_PARAM_TAX_TYPE: libfptr10.IFptr.LIBFPTR_TAX_NO,

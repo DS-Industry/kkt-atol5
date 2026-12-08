@@ -872,6 +872,9 @@ class CashierService:
 				self.fptr.setParam(IFptr.LIBFPTR_PARAM_PRICE, price)
 				self.fptr.setParam(IFptr.LIBFPTR_PARAM_QUANTITY, quantity)
 				self.fptr.setParam(IFptr.LIBFPTR_PARAM_TAX_TYPE, driver_tax_type)
+				self.fptr.setParam(
+					IFptr.LIBFPTR_PARAM_MEASUREMENT_UNIT, IFptr.LIBFPTR_IU_PIECE
+				)
 				self.fptr.setParam(1212, 4)
 				self.fptr.setParam(1214, 4)
 
