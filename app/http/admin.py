@@ -264,10 +264,10 @@ def admin_settings():
     )
 
 
-def _display_page(config, flash=None, status=200):
+def _display_page(config, flash=None, status=200, *, info=None):
     recent = QRDisplayDelivery.query.order_by(QRDisplayDelivery.id.desc()).limit(20).all()
     return render_template("admin/displays.html", active="displays", groups=qr_displays.GROUPS,
-                           displays=config, recent=recent, flash=flash), status
+                           displays=config, recent=recent, flash=flash, info=info), status
 
 
 @app.route("/admin/displays", methods=["GET", "POST"])
@@ -340,7 +340,7 @@ def admin_display_test():
             status, message = 502, str(exc)
     if request.is_json or request.accept_mimetypes.best == "application/json":
         return jsonify({"code": status, "message": message, "info": info}), status
-    return _display_page(config, {"kind": "ok" if status == 200 else "err", "message": message}, status)
+    return _display_page(config, {"kind": "ok" if status == 200 else "err", "message": message}, status, info=info)
 
 
 @app.route("/admin/logs", methods=["GET"])

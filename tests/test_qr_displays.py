@@ -266,6 +266,17 @@ def test_fiscal_failure_never_sends_qr(app_db, display_config):
         assert main.QRDisplayDelivery.query.count() == 0
 
 
+def test_check_connection_displays_device_info(app_db, display_config):
+    configure(wash="192.168.28.201")
+    info = "hw=1.3.0;\r\nswm=2.4;\r\nvar=<display>;\r\n"
+    with patch.object(screens, "communicate", return_value=info) as send:
+        response = app_db.app.test_client().post("/admin/displays/test", data={"target": "wash:1"})
+    send.assert_called_once_with("192.168.28.201", 5000, None)
+    assert response.status_code == 200
+    assert b"swm=2.4;" in response.data
+    assert b"&lt;display&gt;" in response.data
+
+
 def test_test_button_uses_saved_endpoint_and_never_fiscalizes(app_db, display_config):
     configure(wash="192.168.28.201")
     with patch.object(screens, "communicate", return_value="hw=1.3.0;") as send, patch.object(app_db.cashier_service, "print_check") as printing:

@@ -11,6 +11,7 @@
   .screen-row input { max-width: 100%; }
   .screen-buttons { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
   .display-history { overflow-x: auto; }
+  .display-info pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   @media(max-width: 600px) {
     .display-counts { grid-template-columns: 1fr; gap: .25rem; }
     .screen-row { grid-template-columns: minmax(0, 1fr) 5.5rem; }
@@ -21,6 +22,12 @@
 <h1>QR-экраны</h1>
 {% if request.args.get('saved') == '1' %}
 <div class="flash ok">Сохранено. Новые адреса применяются без перезапуска.</div>
+{% endif %}
+{% if info %}
+<details class="display-info" open>
+  <summary>Ответ экрана (swm — версия прошивки)</summary>
+  <pre>{{ info.strip() }}</pre>
+</details>
 {% endif %}
 <form method="post" action="{{ url_for('admin_displays') }}">
   <div class="display-counts">
