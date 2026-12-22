@@ -34,7 +34,7 @@ def configure(**ips):
 
 
 @contextmanager
-def display_server(identity=True, echo=True):
+def display_server(identity=True, echo=True, firmware="2.4"):
     frames, failures = [], []
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))
@@ -49,7 +49,8 @@ def display_server(identity=True, echo=True):
                 stream = conn.makefile("rb")
                 first = stream.readline()
                 frames.append(first)
-                conn.sendall(b"\r\nhttp://telemetron.ru/\r\nhw=1.3.0;\r\nswm=2.4;\r\n" if identity else b"Other device\n")
+                info = f"\r\nhttp://telemetron.ru/\r\nhw=1.3.0;\r\nswm={firmware};\r\n"
+                conn.sendall(info.encode("ascii") if identity else b"Other device\n")
                 if identity:
                     second = stream.readline()
                     if second:
@@ -69,11 +70,19 @@ def display_server(identity=True, echo=True):
         assert not failures
 
 
-def test_real_tcp_roundtrip_and_exact_payload():
-    with display_server() as (port, frames):
-        info = screens.communicate("127.0.0.1", port, "https://example.com/pay?a=1&b=2")
-    assert "swm=2.4" in info
-    assert frames == [b"info\n", b"qr=https://example.com/pay?a=1&b=2\n"]
+@pytest.mark.parametrize("firmware, command", [
+    ("2.2", "qr="),
+    ("unknown", "qr="),
+    ("2.3", "qrtext=Эл. чек. Сканируйте QR;"),
+    ("2.3.1", "qrtext=Эл. чек. Сканируйте QR;"),
+    ("2.10", "qrtext=Эл. чек. Сканируйте QR;"),
+])
+def test_real_tcp_roundtrip_and_exact_payload(firmware, command):
+    payload = "t=20261014T1200&s=100.00&fn=1&i=1&fp=1&n=1"
+    with display_server(firmware=firmware) as (port, frames):
+        info = screens.communicate("127.0.0.1", port, payload)
+    assert f"swm={firmware};" in info
+    assert frames == [b"info\n", f"{command}{payload}\n".encode("utf-8")]
 
 
 def test_transport_refuses_unknown_identity_before_qr():

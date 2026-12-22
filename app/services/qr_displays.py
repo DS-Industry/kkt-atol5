@@ -11,6 +11,7 @@ GROUPS = (("wash", "Посты самообслуживания", "Пост"),
           ("robot", "Роботы", "Робот"), ("vacuum", "Пылесосы", "Пылесос"))
 MAX_SCREENS = 100
 DEFAULT_PORT = 5000
+RECEIPT_CAPTION = "Эл. чек. Сканируйте QR"
 
 
 def normalized_config(raw):
@@ -160,9 +161,14 @@ def communicate(ip, port, data=None):
     with connection:
         connection.sendall(b"info\n")
         info = _read(connection)
-        if b"http://telemetron.ru/" not in info or not re.search(rb"(?m)^hw=[^;\r\n]+;", info) or not re.search(rb"(?m)^swm=[^;\r\n]+;", info):
+        firmware = re.search(rb"(?m)^swm=([^;\r\n]+);", info)
+        if b"http://telemetron.ru/" not in info or not re.search(rb"(?m)^hw=[^;\r\n]+;", info) or not firmware:
             raise OSError("Нет ответа Telemetron. Проверьте питание, UART 2400 8N1 и проводку.")
         if packet is not None:
+            version = re.fullmatch(rb"(\d{1,9})\.(\d{1,9})(?:\.\d+)*", firmware.group(1).strip())
+            if version and tuple(map(int, version.groups())) >= (2, 3):
+                # Keep the original QR data after the caption separator.
+                packet = b"qrtext=" + RECEIPT_CAPTION.encode("utf-8") + b";" + packet[len(b"qr="):]
             connection.settimeout(1.5)
             connection.sendall(packet)
             reply = _read(connection)
