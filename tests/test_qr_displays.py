@@ -85,6 +85,14 @@ def test_real_tcp_roundtrip_and_exact_payload(firmware, command):
     assert frames == [b"info\n", f"{command}{payload}\n".encode("utf-8")]
 
 
+def test_windows_1251_changes_only_caption_encoding():
+    payload = "https://example.com/чек"
+    with display_server() as (port, frames):
+        screens.communicate("127.0.0.1", port, payload, caption_encoding="cp1251")
+    expected = "qrtext=Эл. чек. Сканируйте QR;".encode("cp1251") + payload.encode("utf-8") + b"\n"
+    assert frames == [b"info\n", expected]
+
+
 def test_transport_refuses_unknown_identity_before_qr():
     with display_server(identity=False) as (port, frames):
         with pytest.raises(OSError, match="Telemetron"):
@@ -277,12 +285,13 @@ def test_check_connection_displays_device_info(app_db, display_config):
     assert b"&lt;display&gt;" in response.data
 
 
-def test_test_button_uses_saved_endpoint_and_never_fiscalizes(app_db, display_config):
+@pytest.mark.parametrize("query, options", [("", {}), ("&cp1251=1", {"caption_encoding": "cp1251"})])
+def test_test_button_uses_saved_endpoint_and_never_fiscalizes(app_db, display_config, query, options):
     configure(wash="192.168.28.201")
     with patch.object(screens, "communicate", return_value="hw=1.3.0;") as send, patch.object(app_db.cashier_service, "print_check") as printing:
-        result = app_db.app.test_client().post("/admin/displays/test?show_qr=1", json={"target": "wash:1", "ip_wash_1": "192.168.28.222"})
+        result = app_db.app.test_client().post(f"/admin/displays/test?show_qr=1{query}", json={"target": "wash:1", "ip_wash_1": "192.168.28.222"})
     assert result.status_code == 200
-    send.assert_called_once_with("192.168.28.201", 5000, "https://example.com/telemetron-test")
+    send.assert_called_once_with("192.168.28.201", 5000, "https://example.com/telemetron-test", **options)
     printing.assert_not_called()
 
 

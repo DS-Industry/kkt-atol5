@@ -57,6 +57,7 @@
       <div class="screen-buttons">
         <button type="submit" name="target" value="{{ key }}:{{ n }}" formaction="{{ url_for('admin_display_test') }}" formnovalidate title="Проверить сохранённый адрес этого экрана">Проверить связь</button>
         <button type="submit" name="target" value="{{ key }}:{{ n }}" formaction="{{ url_for('admin_display_test', show_qr=1) }}" formnovalidate title="Показать тестовую ссылку на сохранённом экране без обращения к кассе">Тестовый QR</button>
+        <button type="submit" name="target" value="{{ key }}:{{ n }}" formaction="{{ url_for('admin_display_test', show_qr=1, cp1251=1) }}" formnovalidate title="Показать тестовый QR с подписью в Windows-1251">Тест кириллицы (Windows-1251)</button>
       </div>
     </div>
     {% endfor %}
