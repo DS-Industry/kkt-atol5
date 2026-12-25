@@ -333,10 +333,15 @@ def admin_display_test():
                 if not address:
                     raise ValueError("Экран отключён или IP не назначен.")
                 test_qr = "https://example.com/telemetron-test" if request.args.get("show_qr") == "1" else None
-                if test_qr and request.args.get("cp1251") == "1":
-                    info = qr_displays.communicate(*address, test_qr, caption_encoding="cp1251")
-                else:
-                    info = qr_displays.communicate(*address, test_qr)
+                options = {}
+                if test_qr:
+                    if request.args.get("cp1251") == "1":
+                        options["caption_encoding"] = "cp1251"
+                    elif request.args.get("short") == "1":
+                        options["caption"] = "ЧЕК"
+                    elif request.args.get("short") == "2":
+                        options["caption"] = "SCAN QR"
+                info = qr_displays.communicate(*address, test_qr, **options)
             message = ("Экран подтвердил тестовый QR. Проверьте его телефоном." if test_qr
                        else "Связь с Telemetron подтверждена.")
         except (OSError, ValueError) as exc:

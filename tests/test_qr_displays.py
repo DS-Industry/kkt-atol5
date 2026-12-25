@@ -285,7 +285,12 @@ def test_check_connection_displays_device_info(app_db, display_config):
     assert b"&lt;display&gt;" in response.data
 
 
-@pytest.mark.parametrize("query, options", [("", {}), ("&cp1251=1", {"caption_encoding": "cp1251"})])
+@pytest.mark.parametrize("query, options", [
+    ("", {}),
+    ("&cp1251=1", {"caption_encoding": "cp1251"}),
+    ("&short=1", {"caption": "ЧЕК"}),
+    ("&short=2", {"caption": "SCAN QR"}),
+])
 def test_test_button_uses_saved_endpoint_and_never_fiscalizes(app_db, display_config, query, options):
     configure(wash="192.168.28.201")
     with patch.object(screens, "communicate", return_value="hw=1.3.0;") as send, patch.object(app_db.cashier_service, "print_check") as printing:

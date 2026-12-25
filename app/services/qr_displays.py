@@ -150,7 +150,7 @@ def _read(connection, seconds=3):
     return bytes(reply)
 
 
-def communicate(ip, port, data=None, *, caption_encoding="utf-8"):
+def communicate(ip, port, data=None, *, caption=RECEIPT_CAPTION, caption_encoding="utf-8"):
     """info first; an echo confirms protocol receipt, not phone readability."""
     packet = qr_packet(data) if data is not None else None
     ip = _address(ip)
@@ -168,8 +168,8 @@ def communicate(ip, port, data=None, *, caption_encoding="utf-8"):
             version = re.fullmatch(rb"(\d{1,9})\.(\d{1,9})(?:\.\d+)*", firmware.group(1).strip())
             if version and tuple(map(int, version.groups())) >= (2, 3):
                 # Keep the original QR data after the caption separator.
-                caption = RECEIPT_CAPTION.encode(caption_encoding)
-                packet = b"qrtext=" + caption + b";" + packet[len(b"qr="):]
+                text = caption.encode(caption_encoding)
+                packet = b"qrtext=" + text + b";" + packet[len(b"qr="):]
             connection.settimeout(1.5)
             connection.sendall(packet)
             reply = _read(connection)
